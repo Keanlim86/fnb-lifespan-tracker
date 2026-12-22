@@ -1,0 +1,26 @@
+name: Monthly F&B closure tracker
+on:
+  schedule:
+    - cron: "0 3 18 * *"   # 18th of each month, 11:00 Singapore time (ACRA files update ~16th)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests openpyxl
+      - run: python tracker.py
+        env:
+          DATAGOVSG_API_KEY: ${{ secrets.DATAGOVSG_API_KEY }}
+      - name: Commit results
+        run: |
+          git config user.name "fnb-tracker-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "ACRA F&B snapshot $(date -u +%Y-%m-%d)" && git push)
