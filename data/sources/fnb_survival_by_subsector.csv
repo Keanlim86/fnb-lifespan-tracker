@@ -1,0 +1,177 @@
+ssic,subsector,reg_year,age_years,registered,still_live,pct_live
+56111,Restaurants,2005,21.5,587,85,14.5
+56111,Restaurants,2006,20.5,699,91,13.0
+56111,Restaurants,2007,19.5,835,117,14.0
+56111,Restaurants,2008,18.5,726,126,17.4
+56111,Restaurants,2009,17.5,851,157,18.4
+56111,Restaurants,2010,16.5,744,141,19.0
+56111,Restaurants,2011,15.5,675,178,26.4
+56111,Restaurants,2012,14.5,727,182,25.0
+56111,Restaurants,2013,13.5,664,211,31.8
+56111,Restaurants,2014,12.5,708,225,31.8
+56111,Restaurants,2015,11.5,658,221,33.6
+56111,Restaurants,2016,10.5,786,300,38.2
+56111,Restaurants,2017,9.5,982,399,40.6
+56111,Restaurants,2018,8.5,1000,451,45.1
+56111,Restaurants,2019,7.5,991,493,49.7
+56111,Restaurants,2020,6.5,1013,519,51.2
+56111,Restaurants,2021,5.5,1094,593,54.2
+56111,Restaurants,2022,4.5,1199,752,62.7
+56111,Restaurants,2023,3.5,1335,934,70.0
+56111,Restaurants,2024,2.5,1303,1026,78.7
+56111,Restaurants,2025,1.5,1304,1164,89.3
+56111,Restaurants,2026,0.5,1147,1128,98.3
+56112,Cafes,2005,21.5,418,28,6.7
+56112,Cafes,2006,20.5,512,39,7.6
+56112,Cafes,2007,19.5,594,54,9.1
+56112,Cafes,2008,18.5,586,49,8.4
+56112,Cafes,2009,17.5,617,73,11.8
+56112,Cafes,2010,16.5,372,58,15.6
+56112,Cafes,2011,15.5,374,64,17.1
+56112,Cafes,2012,14.5,346,64,18.5
+56112,Cafes,2013,13.5,385,66,17.1
+56112,Cafes,2014,12.5,497,92,18.5
+56112,Cafes,2015,11.5,381,87,22.8
+56112,Cafes,2016,10.5,397,90,22.7
+56112,Cafes,2017,9.5,347,114,32.9
+56112,Cafes,2018,8.5,341,129,37.8
+56112,Cafes,2019,7.5,275,130,47.3
+56112,Cafes,2020,6.5,305,121,39.7
+56112,Cafes,2021,5.5,354,154,43.5
+56112,Cafes,2022,4.5,287,143,49.8
+56112,Cafes,2023,3.5,340,193,56.8
+56112,Cafes,2024,2.5,358,268,74.9
+56112,Cafes,2025,1.5,409,353,86.3
+56112,Cafes,2026,0.5,385,375,97.4
+56121,Fast food outlets,2005,21.5,38,6,15.8
+56121,Fast food outlets,2006,20.5,58,8,13.8
+56121,Fast food outlets,2007,19.5,65,15,23.1
+56121,Fast food outlets,2008,18.5,89,13,14.6
+56121,Fast food outlets,2009,17.5,101,22,21.8
+56121,Fast food outlets,2010,16.5,82,19,23.2
+56121,Fast food outlets,2011,15.5,79,10,12.7
+56121,Fast food outlets,2012,14.5,85,19,22.4
+56121,Fast food outlets,2013,13.5,85,13,15.3
+56121,Fast food outlets,2014,12.5,93,23,24.7
+56121,Fast food outlets,2015,11.5,82,19,23.2
+56121,Fast food outlets,2016,10.5,71,23,32.4
+56121,Fast food outlets,2017,9.5,42,14,33.3
+56121,Fast food outlets,2018,8.5,55,19,34.5
+56121,Fast food outlets,2019,7.5,49,16,32.7
+56121,Fast food outlets,2020,6.5,37,17,45.9
+56121,Fast food outlets,2021,5.5,55,32,58.2
+56121,Fast food outlets,2022,4.5,64,35,54.7
+56121,Fast food outlets,2023,3.5,60,48,80.0
+56121,Fast food outlets,2024,2.5,72,54,75.0
+56121,Fast food outlets,2025,1.5,55,54,98.2
+56121,Fast food outlets,2026,0.5,47,47,100.0
+56122,"Food courts, coffee shops & canteens",2005,21.5,241,30,12.4
+56122,"Food courts, coffee shops & canteens",2006,20.5,245,27,11.0
+56122,"Food courts, coffee shops & canteens",2007,19.5,315,61,19.4
+56122,"Food courts, coffee shops & canteens",2008,18.5,338,51,15.1
+56122,"Food courts, coffee shops & canteens",2009,17.5,365,58,15.9
+56122,"Food courts, coffee shops & canteens",2010,16.5,804,106,13.2
+56122,"Food courts, coffee shops & canteens",2011,15.5,888,144,16.2
+56122,"Food courts, coffee shops & canteens",2012,14.5,948,160,16.9
+56122,"Food courts, coffee shops & canteens",2013,13.5,957,175,18.3
+56122,"Food courts, coffee shops & canteens",2014,12.5,980,181,18.5
+56122,"Food courts, coffee shops & canteens",2015,11.5,1028,210,20.4
+56122,"Food courts, coffee shops & canteens",2016,10.5,921,248,26.9
+56122,"Food courts, coffee shops & canteens",2017,9.5,827,235,28.4
+56122,"Food courts, coffee shops & canteens",2018,8.5,863,268,31.1
+56122,"Food courts, coffee shops & canteens",2019,7.5,651,248,38.1
+56122,"Food courts, coffee shops & canteens",2020,6.5,694,303,43.7
+56122,"Food courts, coffee shops & canteens",2021,5.5,774,301,38.9
+56122,"Food courts, coffee shops & canteens",2022,4.5,601,294,48.9
+56122,"Food courts, coffee shops & canteens",2023,3.5,687,377,54.9
+56122,"Food courts, coffee shops & canteens",2024,2.5,706,508,72.0
+56122,"Food courts, coffee shops & canteens",2025,1.5,701,626,89.3
+56122,"Food courts, coffee shops & canteens",2026,0.5,649,630,97.1
+56123,Food kiosks (takeaway & delivery),2005,21.5,3,3,100.0
+56123,Food kiosks (takeaway & delivery),2006,20.5,1,1,100.0
+56123,Food kiosks (takeaway & delivery),2007,19.5,2,2,100.0
+56123,Food kiosks (takeaway & delivery),2008,18.5,4,3,75.0
+56123,Food kiosks (takeaway & delivery),2009,17.5,6,4,66.7
+56123,Food kiosks (takeaway & delivery),2010,16.5,6,3,50.0
+56123,Food kiosks (takeaway & delivery),2011,15.5,8,4,50.0
+56123,Food kiosks (takeaway & delivery),2012,14.5,8,5,62.5
+56123,Food kiosks (takeaway & delivery),2013,13.5,7,7,100.0
+56123,Food kiosks (takeaway & delivery),2014,12.5,11,6,54.5
+56123,Food kiosks (takeaway & delivery),2015,11.5,21,11,52.4
+56123,Food kiosks (takeaway & delivery),2016,10.5,58,17,29.3
+56123,Food kiosks (takeaway & delivery),2017,9.5,252,45,17.9
+56123,Food kiosks (takeaway & delivery),2018,8.5,228,61,26.8
+56123,Food kiosks (takeaway & delivery),2019,7.5,238,64,26.9
+56123,Food kiosks (takeaway & delivery),2020,6.5,234,66,28.2
+56123,Food kiosks (takeaway & delivery),2021,5.5,335,95,28.4
+56123,Food kiosks (takeaway & delivery),2022,4.5,241,87,36.1
+56123,Food kiosks (takeaway & delivery),2023,3.5,253,119,47.0
+56123,Food kiosks (takeaway & delivery),2024,2.5,286,194,67.8
+56123,Food kiosks (takeaway & delivery),2025,1.5,463,349,75.4
+56123,Food kiosks (takeaway & delivery),2026,0.5,689,677,98.3
+56130,Pubs,2005,21.5,239,10,4.2
+56130,Pubs,2006,20.5,225,5,2.2
+56130,Pubs,2007,19.5,216,12,5.6
+56130,Pubs,2008,18.5,170,12,7.1
+56130,Pubs,2009,17.5,144,16,11.1
+56130,Pubs,2010,16.5,120,10,8.3
+56130,Pubs,2011,15.5,94,4,4.3
+56130,Pubs,2012,14.5,65,6,9.2
+56130,Pubs,2013,13.5,56,4,7.1
+56130,Pubs,2014,12.5,57,7,12.3
+56130,Pubs,2015,11.5,49,6,12.2
+56130,Pubs,2016,10.5,33,5,15.2
+56130,Pubs,2017,9.5,80,12,15.0
+56130,Pubs,2018,8.5,80,23,28.8
+56130,Pubs,2019,7.5,81,19,23.5
+56130,Pubs,2020,6.5,26,9,34.6
+56130,Pubs,2021,5.5,22,7,31.8
+56130,Pubs,2022,4.5,63,21,33.3
+56130,Pubs,2023,3.5,32,14,43.8
+56130,Pubs,2024,2.5,75,27,36.0
+56130,Pubs,2025,1.5,84,39,46.4
+56130,Pubs,2026,0.5,33,32,97.0
+56140,Cooked food & drink stalls,2005,21.5,470,20,4.3
+56140,Cooked food & drink stalls,2006,20.5,461,24,5.2
+56140,Cooked food & drink stalls,2007,19.5,598,28,4.7
+56140,Cooked food & drink stalls,2008,18.5,609,36,5.9
+56140,Cooked food & drink stalls,2009,17.5,633,42,6.6
+56140,Cooked food & drink stalls,2010,16.5,537,38,7.1
+56140,Cooked food & drink stalls,2011,15.5,480,33,6.9
+56140,Cooked food & drink stalls,2012,14.5,500,44,8.8
+56140,Cooked food & drink stalls,2013,13.5,489,61,12.5
+56140,Cooked food & drink stalls,2014,12.5,711,72,10.1
+56140,Cooked food & drink stalls,2015,11.5,621,97,15.6
+56140,Cooked food & drink stalls,2016,10.5,542,131,24.2
+56140,Cooked food & drink stalls,2017,9.5,620,131,21.1
+56140,Cooked food & drink stalls,2018,8.5,607,180,29.7
+56140,Cooked food & drink stalls,2019,7.5,563,158,28.1
+56140,Cooked food & drink stalls,2020,6.5,761,217,28.5
+56140,Cooked food & drink stalls,2021,5.5,928,283,30.5
+56140,Cooked food & drink stalls,2022,4.5,772,273,35.4
+56140,Cooked food & drink stalls,2023,3.5,781,362,46.4
+56140,Cooked food & drink stalls,2024,2.5,873,595,68.2
+56140,Cooked food & drink stalls,2025,1.5,954,768,80.5
+56140,Cooked food & drink stalls,2026,0.5,932,914,98.1
+56200,Food caterers,2005,21.5,180,14,7.8
+56200,Food caterers,2006,20.5,212,15,7.1
+56200,Food caterers,2007,19.5,239,19,7.9
+56200,Food caterers,2008,18.5,263,31,11.8
+56200,Food caterers,2009,17.5,253,35,13.8
+56200,Food caterers,2010,16.5,271,22,8.1
+56200,Food caterers,2011,15.5,247,26,10.5
+56200,Food caterers,2012,14.5,222,28,12.6
+56200,Food caterers,2013,13.5,220,36,16.4
+56200,Food caterers,2014,12.5,304,36,11.8
+56200,Food caterers,2015,11.5,209,31,14.8
+56200,Food caterers,2016,10.5,176,42,23.9
+56200,Food caterers,2017,9.5,172,44,25.6
+56200,Food caterers,2018,8.5,167,54,32.3
+56200,Food caterers,2019,7.5,174,53,30.5
+56200,Food caterers,2020,6.5,259,84,32.4
+56200,Food caterers,2021,5.5,253,85,33.6
+56200,Food caterers,2022,4.5,116,45,38.8
+56200,Food caterers,2023,3.5,168,92,54.8
+56200,Food caterers,2024,2.5,139,97,69.8
+56200,Food caterers,2025,1.5,192,148,77.1
+56200,Food caterers,2026,0.5,258,250,96.9

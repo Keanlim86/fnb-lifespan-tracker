@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Singapore F&amp;B business lifespan</title>
+<meta name="description" content="How long Singapore F&amp;B businesses last: openings, closures, lifespan, costs and population, from ACRA, SingStat, URA, MOM and SFA open data.">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<style>
+:root{--color-fg:#1f1e1c;--color-fg-muted:#6b6862;--color-bg:#faf9f5;--color-panel:#ffffff;--color-border-line:#e6e3da;--color-ok:#2f7d4f;--color-warn:#b7791f;--color-bad:#c0392b;
+--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:18px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:14px;--cds-gap-lg:20px;--cds-gap-xl:28px;--cds-pad-lg:18px;--cds-radius:10px;
+--cds-chart-grid:#ece9e1;--cds-chart-axis:#c9c5bb;--cds-chart-reference:#9a958a;--cds-text-secondary:#6b6862;
+--cds-surface-popover:#ffffff;--cds-border:#dcd8ce;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
+--series-0:#2c7be5;--series-1:#e8743b;--series-2:#2fa37a;--series-3:#8a6fd1;--series-4:#d1478c;--series-5:#b8922a}
+@media (prefers-color-scheme:dark){:root{--color-fg:#ecebe6;--color-fg-muted:#a3a097;--color-bg:#1c1b19;--color-panel:#262522;--color-border-line:#3a3834;
+--cds-chart-grid:#34322e;--cds-chart-axis:#55524b;--cds-chart-reference:#7c786f;--cds-text-secondary:#a3a097;--cds-surface-popover:#2e2d2a;--cds-border:#45433e;
+--series-0:#5b9cf0;--series-1:#f08d5c;--series-2:#4cc092;--series-3:#a58ce3;--series-4:#e56aa6;--series-5:#d4ad45}}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+#dash-root{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+.dash-skeleton{color:transparent;background:var(--color-border-line);border-radius:4px}
+.sitefoot{max-width:1180px;margin:0 auto;padding:0 20px 40px;font-size:13px;color:var(--color-fg-muted)}
+.sitefoot a{color:var(--color-fg)}
+</style>
+<script>window.FB_SOURCES = {"openings_closures": "data/sources/fnb_openings_closures.csv", "cohort_survival": "data/sources/fnb_survival_by_cohort.csv", "subsector_cohort": "data/sources/fnb_survival_by_subsector.csv", "live_by_subsector": "data/sources/fnb_live_by_subsector.csv", "status_breakdown": "data/sources/fnb_status_breakdown.csv", "closures_duration": "data/sources/fnb_2025_closures_by_duration.csv", "population": "data/sources/sg_population.csv", "licensed_outlets": "data/sources/sg_licensed_food_establishments.csv", "cpi_food": "data/sources/sg_cpi_food_2024base.csv", "retail_rent": "data/sources/sg_retail_rental_index.csv", "fnb_wages": "data/sources/mom_fnb_total_wage_change.csv", "electricity": "data/sources/electricity_tariff_lt_nondomestic.csv", "monthly_closures": "data/monthly_closures_by_age.csv"};</script>
+<script src="shim.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<style>
+.fb{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
+.fb h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.fb h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.fb .lede{font-size:var(--cds-font-size-body);color:var(--color-fg);margin:var(--cds-gap-sm) 0 0;max-width:62em;line-height:1.5}
+.fb .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:2px 0 0;line-height:1.45}
+.fb .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--cds-gap-md)}
+.fb .card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.fb .kl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fb .kv{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;margin:6px 0 4px;line-height:1.1}
+.fb .kd{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.fb .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-md)}
+.fb .chart{position:relative;min-height:280px;margin-top:var(--cds-gap-md)}
+.fb .chart.short{min-height:200px}
+.fb .chart svg{display:block;width:100%;overflow:visible}
+.fb .chart text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary);font-family:var(--font-anthropic-sans)}
+.fb .chart .tick line{stroke:var(--cds-chart-grid)}
+.fb .chart .domain{stroke:var(--cds-chart-axis)}
+.fb .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 9px;font-size:var(--cds-font-size-caption);color:var(--color-fg);white-space:nowrap;z-index:5;font-variant-numeric:tabular-nums}
+.fb .tip .tl{color:var(--cds-text-secondary)}
+.fb .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:var(--cds-gap-sm)}
+.fb .legend button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:var(--cds-font-size-caption);color:var(--color-fg);border-radius:4px;padding:2px 4px}
+.fb .legend button:focus-visible{outline:2px solid var(--color-fg);outline-offset:1px}
+.fb .legend button[aria-pressed="true"]{text-decoration:underline}
+.fb .sw{width:12px;height:3px;border-radius:2px;display:inline-block}
+.fb .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm);margin-top:var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.fb .tw{overflow-x:auto;margin-top:var(--cds-gap-md)}
+.fb table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.fb th,.fb td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.fb th:first-child,.fb td:first-child{text-align:left;white-space:normal}
+.fb th{font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted)}
+.fb details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.55}
+.fb details summary{cursor:pointer;color:var(--color-fg);font-size:var(--cds-font-size-body)}
+.fb details li{margin-bottom:6px}
+.fb .sources h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-sm)}
+.fb .sources ol,.fb .sources ul{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.55;padding-left:1.3em;margin:0}
+.fb .sources li{margin-bottom:6px}
+.fb .sources a{color:var(--color-fg)}
+.fb .err{color:var(--color-bad);font-size:var(--cds-font-size-caption)}
+</style>
+
+<div class="fb">
+  <header id="top">
+    <h1>Singapore F&amp;B business lifespan</h1>
+    <p class="lede" id="takeaway" data-read lang="en">Half of F&amp;B businesses registered with ACRA are deregistered within about <b data-draw="medall" data-source="lifespan" data-field="median_years" data-where="segment=All%20F%26B%20entities">—</b> years. In 2025, <b data-draw="open25" data-source="openings_closures" data-field="opened" data-where="year=2025">—</b> F&amp;B businesses opened and <b data-draw="close25" data-source="openings_closures" data-field="closed" data-where="year=2025">—</b> closed.</p>
+    <p class="sub">F&amp;B = SSIC 56 (restaurants, cafes, fast food, food courts &amp; coffee shops, kiosks, pubs, stalls, caterers). Lifespan is time on the ACRA register, not time trading. ACRA entity data as at Dec 2026; SingStat counts to 2025.</p>
+  </header>
+
+  <section class="kpis" id="kpis">
+    <div class="card" id="kpi-median" data-embeddable>
+      <div class="kl">Median registered lifespan</div>
+      <div class="kv"><span data-draw="kmed" data-source="lifespan" data-field="median_years" data-where="segment=All%20F%26B%20entities" class="dash-skeleton">—</span> yrs</div>
+      <div class="kd">Sole props <span data-draw="kmedsp" data-source="lifespan" data-field="median_years" data-where="segment=Sole%20proprietors%20%26%20partnerships">—</span> yrs · Companies <span data-draw="kmedco" data-source="lifespan" data-field="median_years" data-where="segment=Companies">—</span> yrs</div>
+    </div>
+    <div class="card" id="kpi-5y" data-embeddable>
+      <div class="kl">Still registered after 5 years</div>
+      <div class="kv"><span data-draw="k5" data-source="lifespan" data-field="pct_live_5y" data-where="segment=All%20F%26B%20entities" class="dash-skeleton">—</span>%</div>
+      <div class="kd">After 10 years: <span data-draw="k10" data-source="lifespan" data-field="pct_live_10y" data-where="segment=All%20F%26B%20entities">—</span>%</div>
+    </div>
+    <div class="card" id="kpi-open" data-embeddable>
+      <div class="kl">F&amp;B openings, 2025</div>
+      <div class="kv"><span data-draw="kopen" data-source="openings_closures" data-field="opened" data-where="year=2025" class="dash-skeleton">—</span></div>
+      <div class="kd"><span data-draw="kopenchg" data-source="yoy" data-field="change_pct" data-where="metric=opened">—</span>% vs 2024</div>
+    </div>
+    <div class="card" id="kpi-close" data-embeddable>
+      <div class="kl">F&amp;B closures, 2025</div>
+      <div class="kv"><span data-draw="kclose" data-source="openings_closures" data-field="closed" data-where="year=2025" class="dash-skeleton">—</span></div>
+      <div class="kd"><span data-draw="kclosechg" data-source="yoy" data-field="change_pct" data-where="metric=closed">—</span>% vs 2024 · net <span data-draw="knet" data-source="openings_closures" data-field="net" data-where="year=2025">—</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="trend-card" data-embeddable>
+    <h2>Openings and closures per year, 1990–2025</h2>
+    <p class="sub">Formation and cessation of F&amp;B business entities. The 2005 closure spike is ACRA removing defunct records in bulk, not a real wave of closures.</p>
+    <div class="legend" data-legend="trend">
+      <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>Opened</button>
+      <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>Closed</button>
+    </div>
+    <div class="chart" data-draw="trend" data-source="openings_closures trend_fit" id="chart-trend"></div>
+    <p class="sub">Dashed lines are straight-line (least-squares) trends. Openings rise by about <b data-draw="fit_o" data-source="trend_fit" data-field="slope_per_year" data-where="series=opened">—</b> a year (R² <b data-draw="fit_or" data-source="trend_fit" data-field="r_squared" data-where="series=opened">—</b>); closures by about <b data-draw="fit_c" data-source="trend_fit" data-field="slope_per_year" data-where="series=closed">—</b> a year (R² <b data-draw="fit_cr" data-source="trend_fit" data-field="r_squared" data-where="series=closed">—</b>, leaving out 2005).</p>
+  </section>
+
+
+
+  <section class="card" id="closure-rate-card" data-embeddable>
+    <h2>Is the closure rate rising? Closures as a share of all F&amp;B businesses</h2>
+    <p class="sub"><b style="color:var(--color-fg)">What "closure rate" means:</b> the share of all F&amp;B businesses in existence that closed during the year, i.e. that year's closures divided by the number of F&amp;B businesses that year. A 10% closure rate means about 1 in 10 F&amp;B businesses shut that year. The opening rate works the same way with new registrations. Unlike the raw count of closures, the rate isn't pushed up just because the sector has grown. In 2025, <b data-draw="cr25" data-source="closure_rate" data-field="closure_rate_pct" data-where="year=2025">—</b>% of F&amp;B businesses closed, against <b data-draw="cr15" data-source="closure_rate" data-field="closure_rate_pct" data-where="year=2015">—</b>% in 2015 and <b data-draw="cr20" data-source="closure_rate" data-field="closure_rate_pct" data-where="year=2020">—</b>% in 2020. More closures today mostly reflect more businesses, not a higher rate of failure.</p>
+    <div class="legend" data-legend="crate">
+      <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>Opening rate</button>
+      <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>Closure rate</button>
+    </div>
+    <div class="chart" data-draw="crate" data-source="closure_rate" id="chart-crate"></div>
+    <p class="sub">Number of businesses is estimated, not counted: MTI's figure that F&amp;B entities grew 42% from 2015 to 2025 fixes the 2015 level, and yearly openings minus closures carry it forward and back. 2005 is distorted by ACRA's bulk removal of defunct records.</p>
+  </section>
+
+
+  <section class="card" id="cost-card" data-embeddable>
+    <h2>Cost pressure: rent, wages, electricity, ingredients and menu prices since 2012</h2>
+    <p class="sub">Each series set to 100 in 2012. By 2025, Central Region retail rents stood at <b data-draw="cs_rent" data-source="cost_index" data-field="rent_idx" data-where="year=2025">—</b>, electricity tariffs at <b data-draw="cs_elec" data-source="cost_index" data-field="electricity_idx" data-where="year=2025">—</b>, ingredient prices at <b data-draw="cs_ingr" data-source="cost_index" data-field="ingredients_idx" data-where="year=2025">—</b> and F&amp;B menu prices at <b data-draw="cs_menu" data-source="cost_index" data-field="menu_idx" data-where="year=2025">—</b>. F&amp;B wages had reached <b data-draw="cs_wage" data-source="cost_index" data-field="wages_idx" data-where="year=2024">—</b> by 2024, the latest year MOM has published.</p>
+    <div class="legend" data-legend="costs">
+      <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>Retail rent (Central Region)</button>
+      <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>Ingredient prices</button>
+      <button type="button" data-k="2" aria-pressed="false"><span class="sw" data-sw="2"></span>Menu prices (F&amp;B serving)</button>
+      <button type="button" data-k="3" aria-pressed="false"><span class="sw" data-sw="3"></span>All consumer prices</button>
+      <button type="button" data-k="4" aria-pressed="false"><span class="sw" data-sw="4"></span>F&amp;B wages</button>
+      <button type="button" data-k="5" aria-pressed="false"><span class="sw" data-sw="5"></span>Electricity tariff (small businesses)</button>
+    </div>
+    <div class="chart" data-draw="costs" data-source="cost_index" id="chart-costs" style="min-height:300px"></div>
+    <h2 style="margin-top:var(--cds-gap-lg)">Closure rate over the same years</h2>
+    <p class="sub">Share of all F&amp;B businesses that closed each year (see "Is the closure rate rising?" above).</p>
+    <div class="chart short" data-draw="crate2" data-source="closure_rate" id="chart-crate2"></div>
+    <p class="sub">Year-to-year, the closure rate barely tracks these costs. Its correlation with the yearly change in rent is <b data-draw="corr_rent" data-source="cost_correlation" data-field="r" data-where="cost=Retail%20rent">—</b>, wages <b data-draw="corr_wage" data-source="cost_correlation" data-field="r" data-where="cost=Wages">—</b>, electricity <b data-draw="corr_elec" data-source="cost_correlation" data-field="r" data-where="cost=Electricity">—</b>, ingredient prices <b data-draw="corr_ingr" data-source="cost_correlation" data-field="r" data-where="cost=Ingredient%20prices">—</b> and menu prices <b data-draw="corr_menu" data-source="cost_correlation" data-field="r" data-where="cost=Menu%20prices">—</b>, where 1 means they move together and 0 means no link. That covers 2013–2025 (2013–2024 for wages), only 12–13 years, so treat it as a rough guide. The rent index tracks typical leases across the Central Region, so it can miss steep renewals at particular malls.</p>
+  </section>
+
+  <section class="grid2" id="population">
+    <div class="card" id="percap-card" data-embeddable>
+      <h2>Openings and closures per 100,000 people</h2>
+      <p class="sub">F&amp;B openings and closures each year divided by Singapore's total population (June). In 2025 there were <b data-draw="pc_open" data-source="per_capita" data-field="opened_per_100k" data-where="year=2025">—</b> openings and <b data-draw="pc_close" data-source="per_capita" data-field="closed_per_100k" data-where="year=2025">—</b> closures per 100,000 people, against <b data-draw="pc_open90" data-source="per_capita" data-field="opened_per_100k" data-where="year=1990">—</b> and <b data-draw="pc_close90" data-source="per_capita" data-field="closed_per_100k" data-where="year=1990">—</b> in 1990.</p>
+      <div class="legend" data-legend="percap">
+        <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>Opened per 100k</button>
+        <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>Closed per 100k</button>
+      </div>
+      <div class="chart" data-draw="percap" data-source="per_capita" id="chart-percap"></div>
+    </div>
+    <div class="card" id="index-card" data-embeddable>
+      <h2>Growth since 1990 (1990 = 100)</h2>
+      <p class="sub">Since 1990 the population has grown to <b data-draw="ix_pop" data-source="indexed" data-field="population_idx" data-where="year=2025">—</b> (2025), while yearly F&amp;B openings reached <b data-draw="ix_open" data-source="indexed" data-field="opened_idx" data-where="year=2025">—</b> and closures <b data-draw="ix_close" data-source="indexed" data-field="closed_idx" data-where="year=2025">—</b>. The 2021 population dip is non-residents leaving during COVID-19.</p>
+      <div class="legend" data-legend="idx">
+        <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>Total population</button>
+        <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>F&amp;B openings</button>
+        <button type="button" data-k="2" aria-pressed="false"><span class="sw" data-sw="2"></span>F&amp;B closures</button>
+      </div>
+      <div class="chart" data-draw="idx" data-source="indexed" id="chart-idx"></div>
+    </div>
+  </section>
+
+
+  <section class="card" id="ratio-card" data-embeddable>
+    <h2>People per F&amp;B outlet</h2>
+    <p class="sub">Total population divided by licensed F&amp;B outlets (SFA food shops plus food stalls, end of year). In 2025 there was one outlet for every <b data-draw="ppo25" data-source="people_per_outlet" data-field="people_per_outlet" data-where="year=2025">—</b> people, against <b data-draw="ppo93" data-source="people_per_outlet" data-field="people_per_outlet" data-where="year=1993">—</b> in 1993. Counting registered businesses instead, today's <b data-draw="ppe_n" data-source="people_per_entity" data-field="live_fnb_entities" data-row="0">—</b> live F&amp;B entities on ACRA's register work out to one for every <b data-draw="ppe" data-source="people_per_entity" data-field="people_per_entity" data-row="0">—</b> people (2026 population).</p>
+    <div class="legend" data-legend="ratio">
+      <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>Total population per outlet</button>
+      <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>Residents per outlet</button>
+    </div>
+    <div class="chart" data-draw="ratio" data-source="people_per_outlet" id="chart-ratio"></div>
+    <p class="sub">Lower means more outlets competing for each person. The 1996 jump is a dip in the reported food-stall count that year. NEA hawker stalls (about 11,000–14,000 since 2012) are licensed separately and not included.</p>
+  </section>
+
+  <section class="grid2">
+    <div class="card" id="survival-card" data-embeddable>
+      <h2>Share still registered, by age</h2>
+      <p class="sub">Each point is one registration year (1995–2026), plotted at its approximate age today. The dashed line marks 50%, the median lifespan.</p>
+      <div class="legend" data-legend="surv">
+        <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>All F&amp;B</button>
+        <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>Sole props &amp; partnerships</button>
+        <button type="button" data-k="2" aria-pressed="false"><span class="sw" data-sw="2"></span>Companies</button>
+      </div>
+      <div class="chart" data-draw="surv" data-source="cohort_survival" id="chart-surv"></div>
+    </div>
+    <div class="card" id="lifespan-card" data-embeddable>
+      <h2>Lifespan by business type</h2>
+      <p class="sub">Median = age at which the share still registered falls to 50%, interpolated between registration years.</p>
+      <div class="tw">
+        <table data-source="lifespan" data-row-key="segment" id="tbl-lifespan">
+          <thead><tr><th data-field="segment">Type</th><th data-field="median_years">Median life (yrs)</th><th data-field="pct_live_3y">Live at 3 yrs</th><th data-field="pct_live_5y">Live at 5 yrs</th><th data-field="pct_live_10y">Live at 10 yrs</th></tr></thead>
+          <tbody data-draw="lifetbl"></tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin-top:var(--cds-gap-md)">Sole proprietorships must renew yearly, so a lapsed renewal counts as a closure even if trading continues. Companies can stay registered while dormant. The true figure for a trading business likely sits between the two.</p>
+    </div>
+  </section>
+
+  <section class="card" id="subsector-card" data-embeddable>
+    <h2>Survival by sub-sector</h2>
+    <p class="sub">Share of each sub-sector's 2021 registrations (about 5 years old) and 2016 registrations (about 10 years old) still registered today. Small groups (pubs, fast food) swing a lot.</p>
+    <div class="legend" data-legend="subbar">
+      <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>Registered 2021 (~5 yrs)</button>
+      <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>Registered 2016 (~10 yrs)</button>
+    </div>
+    <div class="chart" data-draw="subbar" data-source="subsector_summary" id="chart-subbar"></div>
+    <div class="tw">
+      <table data-source="subsector_summary" data-row-key="subsector" id="tbl-subsector">
+        <thead><tr><th data-field="subsector">Sub-sector</th><th data-field="live_entities">Live today</th><th data-field="registered_2021">Registered 2021</th><th data-field="pct_live_2021">Live from 2021</th><th data-field="registered_2016">Registered 2016</th><th data-field="pct_live_2016">Live from 2016</th></tr></thead>
+        <tbody data-draw="subtbl"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="subcurve-card" data-embeddable>
+    <h2>Survival curve for one sub-sector</h2>
+    <div class="ctl"><label for="subsel">Sub-sector</label><select class="dash-select" id="subsel" data-draw="subsel" data-source="subsector_cohort" aria-label="Sub-sector"></select></div>
+    <div class="legend" data-legend="subcurve">
+      <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>Selected sub-sector</button>
+      <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>All F&amp;B</button>
+    </div>
+    <div class="chart" data-draw="subcurve" data-source="subsector_cohort cohort_survival" id="chart-subcurve"></div>
+    <p class="sub">Registration years 2005–2026 only. Points from registration years with fewer than 30 entities are hidden.</p>
+  </section>
+
+  <section class="grid2">
+    <div class="card" id="duration-card" data-embeddable>
+      <h2>How long 2025's closures had been registered</h2>
+      <p class="sub">Retail food establishments closed 1 Jan – 23 Oct 2025, from MTI's written parliamentary reply of 5 Nov 2025 (ACRA data).</p>
+      <p class="sub" style="color:var(--color-fg)"><b data-draw="u5" data-source="dur_under5">—</b>% had been registered for under 5 years.</p>
+      <div class="chart short" data-draw="dur" data-source="closures_duration" id="chart-dur"></div>
+    </div>
+    <div class="card" id="status-card" data-embeddable>
+      <h2>Every F&amp;B entity ever registered, by current status</h2>
+      <p class="sub">All entities with an SSIC 56 primary activity in ACRA's corporate entities files.</p>
+      <div class="chart short" data-draw="status" data-source="status_breakdown" id="chart-status"></div>
+    </div>
+  </section>
+
+
+  <section class="card" id="monthly-young-card" data-embeddable>
+    <h2>Closures under 3 years old, month by month</h2>
+    <p class="sub">Tracked from ACRA's monthly files on data.gov.sg since the December 2026 update: each month, F&amp;B businesses that were live last month and are now closed are counted by how long they had been registered. Latest month: <b data-draw="my_share" data-source="monthly_closures" data-field="share_under_3y_pct">—</b>% of <b data-draw="my_total" data-source="monthly_closures" data-field="closures">—</b> closures were under 3 years old.</p>
+    <div class="legend" data-legend="monthly">
+      <button type="button" data-k="0" aria-pressed="false"><span class="sw" data-sw="0"></span>All closures</button>
+      <button type="button" data-k="1" aria-pressed="false"><span class="sw" data-sw="1"></span>Under 3 years old</button>
+    </div>
+    <div class="chart short" data-draw="monthly" data-source="monthly_closures" id="chart-monthly"></div>
+    <p class="sub">Age is measured to the middle of each monthly window. A business that opens and closes within one window is missed. Counts can differ from SingStat's official figures.</p>
+  </section>
+
+  <section class="card sources" id="sources">
+    <h2>Sources and how these numbers were made</h2>
+    <p class="sub">All data were downloaded from public government sources on 22 Dec 2026 through data.gov.sg's open API (no key needed) or read from the official pages below, saved as CSV files in this site's <a href="https://github.com/Keanlim86/fnb-lifespan-tracker/tree/main/data" target="_blank" rel="noopener">GitHub repository</a> (folder <code>data/</code>), and processed with the calculations described here.</p>
+    <h3>Data sources</h3>
+    <ol class="srclist">
+      <li><b>F&amp;B openings and closures, 1990–2025</b>: SingStat, "Formation Of All Business Entities By Industry, Annual" and "Cessation Of All Business Entities By Industry, Annual" (source: ACRA), Food &amp; Beverage Services row. <a href="https://data.gov.sg/datasets/d_83b7cf1a1d8ef3e55c363e0d06dbcea5/view" target="_blank" rel="noopener">Formation</a> · <a href="https://data.gov.sg/datasets/d_29a0c196717b76f2329e193bc60ea7c2/view" target="_blank" rel="noopener">Cessation</a></li>
+      <li><b>Registered F&amp;B businesses, lifespan, sub-sectors and status</b>: ACRA, "ACRA Information on Corporate Entities" collection (27 CSV files, about 2.14 million entities, data to 15 Dec 2026), filtered to primary SSIC codes starting 56. <a href="https://data.gov.sg/collections/2/view" target="_blank" rel="noopener">data.gov.sg collection</a></li>
+      <li><b>2025 closures by years registered</b>: MTI written parliamentary reply, 5 Nov 2025 (ACRA data, retail food establishments, 1 Jan–23 Oct 2025). <a href="https://www.mti.gov.sg/newsroom/written-reply-to-pq-on-data-on-retail-food-establishment-openings-and-closures-in-2025-and-breakdown-of-closures-categorised-by-years-of-operation" target="_blank" rel="noopener">MTI reply</a></li>
+      <li><b>Growth in F&amp;B entities, 2015–2025 (42%)</b>, used to estimate the number of businesses for the closure rate: MTI oral parliamentary reply, 4 Feb 2026. <a href="https://www.mti.gov.sg/newsroom/oral-reply-to-pq-on-f-b-business-closures-and-measures-to-preserve-local-heritage-through-f-b-and-retail-mix" target="_blank" rel="noopener">MTI reply</a></li>
+      <li><b>Population, 1990–2026</b>: SingStat, "Indicators On Population, Annual" (end-June). <a href="https://data.gov.sg/datasets/d_3d227e5d9fdec73f3bcadce671c333a6/view" target="_blank" rel="noopener">data.gov.sg</a></li>
+      <li><b>Licensed food shops and stalls, 1993–2025</b>: Singapore Food Agency via SingStat, "Licensed Food Establishments (End Of Period), Annual". <a href="https://data.gov.sg/datasets/d_a9e81ab29216b10b69e23e7957b680b9/view" target="_blank" rel="noopener">data.gov.sg</a></li>
+      <li><b>Retail rent</b>: URA via SingStat, "Property Rental Index, Retail In Central Region By Locality, (4Q1998 = 100), Quarterly", Whole of Central Region, 1Q2011–3Q2026. <a href="https://data.gov.sg/datasets/d_a6c0ffc105817820388fd7b46fc67b13/view" target="_blank" rel="noopener">data.gov.sg</a></li>
+      <li><b>Ingredient and menu prices</b>: SingStat, "Consumer Price Index (CPI), 2024 As Base Year, Annual": Food excl. Food &amp; Beverage Serving Services, Food &amp; Beverage Serving Services and All Items, 1990–2025. <a href="https://data.gov.sg/datasets/d_8f735359b9eb7ac1028dca1b1cb4b094/view" target="_blank" rel="noopener">data.gov.sg</a></li>
+      <li><b>F&amp;B wages</b>: Ministry of Manpower, "Total Wage (Nominal) Changes by Industry", Food &amp; Beverage Services, 2001–2024. <a href="https://data.gov.sg/datasets/d_e5848828d6a14d35a8b7eea7e15a149e/view" target="_blank" rel="noopener">data.gov.sg</a></li>
+      <li><b>Electricity</b>: SP Group via SingStat, "Electricity Tariff, Annual", Low Tension Supplies – Non-Domestic (cents/kWh, the tariff most small F&amp;B outlets pay), 2012–2025. <a href="https://data.gov.sg/datasets/d_d610f8ed1864daa6c7e790318bbc3323/view" target="_blank" rel="noopener">data.gov.sg</a></li>
+      <li><b>Monthly closures by age</b>: built each month from the ACRA collection above by a GitHub Actions workflow in the private repo Keanlim86/fnb-lifespan-tracker, then copied here. <a href="https://github.com/Keanlim86/fnb-lifespan-tracker" target="_blank" rel="noopener">GitHub repo</a></li>
+    </ol>
+    <h3>How the numbers were derived</h3>
+    <ul>
+      <li><b>F&amp;B</b> means SSIC 2020 division 56: restaurants, cafes, fast food outlets, food courts, coffee shops &amp; canteens, takeaway kiosks, pubs, cooked-food stalls and caterers.</li>
+      <li><b>Lifespan</b>: the ACRA files give each business's registration date and current status, but not its closure date. So lifespan is estimated by registration year: the share of each year's F&amp;B registrations still live today, plotted against that year's age (mid-year registration, measured to Dec 2026). The median is the age at which that share falls to 50%, interpolated between years. This treats today's registration years as one combined group, so it assumes closure rates haven't shifted much over time. "Live" means a status of Live, Live Company or Suspended.</li>
+      <li><b>Check on completeness</b>: 100,381 of the ACRA entities have a primary SSIC starting 56. Their counts per registration year closely match SingStat's formation counts, so closed businesses are kept in the files.</li>
+      <li><b>Closure rate</b> is the share of all F&amp;B businesses that closed during a year: closures that year ÷ number of F&amp;B businesses that year. There's no published count of F&amp;B businesses per year, so it's estimated. MTI's 42% growth from 2015 to 2025 fixes the 2015 level, and each year's openings minus closures carry it forward and back. The rate is closures divided by the average of the start- and end-of-year estimates.</li>
+      <li><b>Per-capita and people-per-outlet figures</b> divide by total population (residents plus non-residents). Outlets are SFA food shops plus food stalls; supermarkets, non-retail establishments and NEA hawker stalls are left out.</li>
+      <li><b>Trend lines</b> are least-squares straight lines through 1990–2025. 2005 closures are left out because ACRA removed defunct records in bulk that year.</li>
+      <li><b>Cost indices</b> are each divided by their 2012 value. Rent is the yearly average of four quarters. Wages compound MOM's yearly total-wage change from 2012. Correlations are Pearson's r between each year's closure rate and that year's percentage change in the cost.</li>
+      <li><b>Limits</b>: an entity is not an outlet. One company may run many outlets, and a stall can close while its registration lives on. SSIC is each business's current primary code. Lifespan is time on ACRA's register, not time trading. Sole proprietorships that don't renew count as closures even if trading continues, and companies can stay registered while dormant.</li>
+    </ul>
+  </section>
+</div>
+
+<script>{
+// ---------- calcs ----------
+window.fbInterp = function (pts, xKey, yKey, target, mode) {
+  // pts sorted by x ascending. mode 'xAtY': first x where y falls to target; 'yAtX': y at x=target
+  if (mode === 'yAtX') {
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (a[xKey] <= target && b[xKey] >= target) return a[yKey] + (b[yKey] - a[yKey]) * (target - a[xKey]) / ((b[xKey] - a[xKey]) || 1);
+    }
+    return null;
+  }
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    if (a[yKey] >= target && b[yKey] < target) return a[xKey] + (b[xKey] - a[xKey]) * (a[yKey] - target) / ((a[yKey] - b[yKey]) || 1);
+  }
+  return null;
+};
+
+dash.calc('lifespan', {
+  inputs: ['cohort_survival'],
+  title: 'Median lifespan and survival at 3, 5, 10 years',
+  description: 'Interpolated from the share of each registration year still live today, by age.',
+  fn: (cohort) => {
+    const segs = [['All F&B entities', 'pct_live_all'], ['Sole proprietors & partnerships', 'pct_live_sole_prop'], ['Companies', 'pct_live_company']];
+    return segs.map(([segment, col]) => {
+      const pts = cohort.map((r) => ({ x: +r.age_years, y: +r[col] })).sort((a, b) => a.x - b.x);
+      const r1 = (v) => v == null ? null : Math.round(v * 10) / 10;
+      return {
+        segment,
+        median_years: r1(fbInterp(pts, 'x', 'y', 50, 'xAtY')),
+        pct_live_3y: r1(fbInterp(pts, 'x', 'y', 3, 'yAtX')),
+        pct_live_5y: r1(fbInterp(pts, 'x', 'y', 5, 'yAtX')),
+        pct_live_10y: r1(fbInterp(pts, 'x', 'y', 10, 'yAtX')),
+      };
+    });
+  },
+});
+
+
+dash.calc('trend_fit', {
+  inputs: ['openings_closures'],
+  title: 'Linear trend of openings and closures',
+  description: 'Least-squares straight line of yearly F&B openings and closures against year, 1990–2025. 2005 closures are left out (a one-off bulk removal of defunct records).',
+  fn: (openingsClosures) => {
+    const fit = (pts) => {
+      const n = pts.length, mx = d3.mean(pts, (p) => p.x), my = d3.mean(pts, (p) => p.y);
+      const sxy = d3.sum(pts, (p) => (p.x - mx) * (p.y - my)), sxx = d3.sum(pts, (p) => (p.x - mx) ** 2), syy = d3.sum(pts, (p) => (p.y - my) ** 2);
+      const slope = sxy / sxx, intercept = my - slope * mx;
+      return { n, slope_per_year: Math.round(slope * 10) / 10, r_squared: Math.round(1000 * (sxy * sxy) / (sxx * syy)) / 1000, slope_exact: slope, intercept_exact: intercept };
+    };
+    const rows = openingsClosures.map((r) => ({ year: +r.year, opened: +r.opened, closed: +r.closed }));
+    return [
+      { series: 'opened', ...fit(rows.map((r) => ({ x: r.year, y: r.opened }))) },
+      { series: 'closed', ...fit(rows.filter((r) => r.year !== 2005).map((r) => ({ x: r.year, y: r.closed }))) },
+    ];
+  },
+});
+
+
+dash.calc('closure_rate', {
+  inputs: ['openings_closures'],
+  title: 'Yearly F&B opening and closure rates',
+  description: 'Openings and closures divided by the estimated number of F&B businesses. The 2015 level is set so that 2015 to 2025 growth equals MTI\'s stated 42%; other years follow from yearly openings minus closures.',
+  fn: (openingsClosures) => {
+    const GROWTH_2015_2025 = 0.42; // MTI oral reply, 4 Feb 2026
+    const by = new Map(openingsClosures.map((r) => [+r.year, { opened: +r.opened, closed: +r.closed }]));
+    let net = 0; for (let y = 2016; y <= 2025; y++) net += by.get(y).opened - by.get(y).closed;
+    const stock = new Map([[2015, net / GROWTH_2015_2025]]);
+    for (let y = 2016; y <= 2025; y++) stock.set(y, stock.get(y - 1) + by.get(y).opened - by.get(y).closed);
+    for (let y = 2015; y > 1990; y--) stock.set(y - 1, stock.get(y) - by.get(y).opened + by.get(y).closed);
+    const out = [];
+    for (let y = 1995; y <= 2025; y++) {
+      const avg = (stock.get(y - 1) + stock.get(y)) / 2, f = by.get(y);
+      out.push({ year: y, est_businesses: Math.round(stock.get(y)), opening_rate_pct: Math.round(1000 * f.opened / avg) / 10, closure_rate_pct: Math.round(1000 * f.closed / avg) / 10 });
+    }
+    return out;
+  },
+});
+
+
+dash.calc('dur_under5', {
+  inputs: ['closures_duration'],
+  title: 'Share of 2025 closures registered under 5 years',
+  description: 'Sum of the "Under 3 years" and "3 to under 5 years" shares.',
+  fn: (closuresDuration) => Math.round(10 * d3.sum(closuresDuration.filter((r) => /^Under 3|^3 to under 5/.test(r.duration_registered)), (r) => +r.share_pct)) / 10,
+});
+
+
+dash.calc('cost_index', {
+  inputs: ['cpi_food', 'retail_rent', 'fnb_wages', 'electricity'],
+  title: 'Rent, wage, electricity, ingredient and menu price indices (2012 = 100)',
+  description: 'Yearly average of URA Central Region retail rental index; SingStat CPI for food excl. F&B serving (ingredients), F&B serving services (menu prices) and all items; MOM total wage change for F&B services compounded from 2012; SP Group low-tension non-domestic electricity tariff. Each divided by its 2012 value.',
+  fn: (cpiFood, retailRent, fnbWages, electricity) => {
+    const rentY = d3.rollup(retailRent, (v) => d3.mean(v, (r) => +r.rental_index_central_region), (r) => +r.year);
+    const q = d3.rollup(retailRent, (v) => v.length, (r) => +r.year);
+    const c = new Map(cpiFood.map((r) => [+r.year, r]));
+    const wc = new Map(fnbWages.map((r) => [+r.year, +r.total_wage_change_pct]));
+    const el = new Map(electricity.map((r) => [+r.year, +r.tariff_cents_per_kwh]));
+    const B = 2012, b = c.get(B), rb = rentY.get(B), eb = el.get(B);
+    const ix = (v, base) => (v == null || isNaN(v) ? null : Math.round(1000 * v / base) / 10);
+    let wage = 100;
+    const out = [];
+    for (let y = B; y <= 2025; y++) {
+      const r = c.get(y); if (!r || q.get(y) !== 4) continue;
+      if (y > B) wage = wc.has(y) ? wage * (1 + wc.get(y) / 100) : null;
+      out.push({ year: y, rent_idx: ix(rentY.get(y), rb), ingredients_idx: ix(+r.cpi_food_ingredients, +b.cpi_food_ingredients), menu_idx: ix(+r.cpi_food_serving, +b.cpi_food_serving), all_items_idx: ix(+r.cpi_all_items, +b.cpi_all_items), wages_idx: wage == null ? null : Math.round(10 * wage) / 10, electricity_idx: ix(el.get(y), eb) });
+      if (wage == null) wage = null;
+    }
+    return out;
+  },
+});
+
+dash.calc('cost_correlation', {
+  inputs: ['cost_index', 'closure_rate'],
+  title: 'Correlation of closure rate with yearly cost changes',
+  description: 'Pearson correlation, 2013–2025 (wages to 2024), between each year\'s F&B closure rate and the percentage change that year in rent, ingredient prices and menu prices.',
+  fn: (costIndex, closureRate) => {
+    const ci = new Map(costIndex.map((r) => [r.year, r])), cr = new Map(closureRate.map((r) => [r.year, r.closure_rate_pct]));
+    const pear = (a, b) => { const ma = d3.mean(a), mb = d3.mean(b); const sab = d3.sum(a, (x, i) => (x - ma) * (b[i] - mb)); return sab / Math.sqrt(d3.sum(a, (x) => (x - ma) ** 2) * d3.sum(b, (x) => (x - mb) ** 2)); };
+    return [['Retail rent', 'rent_idx'], ['Wages', 'wages_idx'], ['Electricity', 'electricity_idx'], ['Ingredient prices', 'ingredients_idx'], ['Menu prices', 'menu_idx']].map(([cost, f]) => {
+      const a = [], b = [];
+      for (let y = 2013; y <= 2025; y++) { const p = ci.get(y - 1), n = ci.get(y); if (p && n && p[f] != null && n[f] != null && cr.has(y)) { a.push(n[f] / p[f] - 1); b.push(cr.get(y)); } }
+      return { cost, years: a.length, r: Math.round(100 * pear(a, b)) / 100 };
+    });
+  },
+});
+
+dash.calc('yoy', {
+  inputs: ['openings_closures'],
+  title: '2025 vs 2024 change',
+  description: 'Percentage change in F&B openings and closures, 2025 against 2024.',
+  fn: (oc) => {
+    const y = (yr) => oc.find((r) => +r.year === yr) || {};
+    const a = y(2025), b = y(2024);
+    return ['opened', 'closed'].map((metric) => ({
+      metric, y2025: +a[metric], y2024: +b[metric],
+      change_pct: Math.round(1000 * (+a[metric] - +b[metric]) / +b[metric]) / 10,
+    }));
+  },
+});
+
+dash.calc('subsector_summary', {
+  inputs: ['subsector_cohort', 'live_by_subsector'],
+  title: 'Sub-sector survival at ~5 and ~10 years',
+  description: 'Share of 2021 and 2016 registrations still live, with live entities today, per SSIC sub-sector.',
+  fn: (subsectorCohort, liveBySubsector) => {
+    const names = [...new Set(subsectorCohort.map((r) => r.subsector))];
+    return names.map((subsector) => {
+      const g = (yr) => subsectorCohort.find((r) => r.subsector === subsector && +r.reg_year === yr) || {};
+      const a = g(2021), b = g(2016);
+      const live = liveBySubsector.find((r) => r.subsector === subsector) || {};
+      return {
+        subsector, live_entities: +live.live_entities,
+        registered_2021: +a.registered, pct_live_2021: +a.pct_live,
+        registered_2016: +b.registered, pct_live_2016: +b.pct_live,
+      };
+    }).sort((x, y) => y.live_entities - x.live_entities);
+  },
+});
+
+dash.calc('per_capita', {
+  inputs: ['openings_closures', 'population'],
+  title: 'F&B openings and closures per 100,000 people',
+  description: 'Yearly F&B openings and closures divided by total population (June), times 100,000.',
+  fn: (openingsClosures, population) => openingsClosures.map((r) => {
+    const p = population.find((q) => +q.year === +r.year);
+    if (!p) return null;
+    const pop = +p.total_population;
+    return { year: +r.year, total_population: pop, opened_per_100k: Math.round(1000000 * +r.opened / pop) / 10, closed_per_100k: Math.round(1000000 * +r.closed / pop) / 10 };
+  }).filter(Boolean),
+});
+
+
+dash.calc('people_per_outlet', {
+  inputs: ['licensed_outlets', 'population'],
+  title: 'People per licensed F&B outlet',
+  description: 'Total and resident population divided by SFA-licensed food shops plus food stalls, per year.',
+  fn: (licensedOutlets, population) => licensedOutlets.map((r) => {
+    const p = population.find((q) => +q.year === +r.year);
+    if (!p) return null;
+    const outlets = +r.food_shops + +r.food_stalls;
+    return { year: +r.year, outlets, total_population: +p.total_population,
+      people_per_outlet: Math.round(10 * +p.total_population / outlets) / 10,
+      residents_per_outlet: Math.round(10 * +p.resident_population / outlets) / 10 };
+  }).filter(Boolean),
+});
+
+dash.calc('people_per_entity', {
+  inputs: ['status_breakdown', 'population'],
+  title: 'People per live F&B business (ACRA)',
+  description: '2026 total population divided by F&B entities live on the ACRA register today.',
+  fn: (statusBreakdown, population) => {
+    const live = statusBreakdown.find((r) => r.status_group === 'Live');
+    const p = population.find((q) => +q.year === 2026);
+    if (!live || !p) return [];
+    return [{ year: 2026, live_fnb_entities: +live.entities, total_population: +p.total_population, people_per_entity: Math.round(10 * +p.total_population / +live.entities) / 10 }];
+  },
+});
+
+dash.calc('indexed', {
+  inputs: ['openings_closures', 'population'],
+  title: 'Population, openings and closures indexed to 1990',
+  description: 'Each series divided by its 1990 value, times 100.',
+  fn: (openingsClosures, population) => {
+    const p0 = population.find((q) => +q.year === 1990), o0 = openingsClosures.find((q) => +q.year === 1990);
+    return openingsClosures.map((r) => {
+      const p = population.find((q) => +q.year === +r.year);
+      if (!p || !p0 || !o0) return null;
+      const ix = (a, b) => Math.round(1000 * a / b) / 10;
+      return { year: +r.year, population_idx: ix(+p.total_population, +p0.total_population), opened_idx: ix(+r.opened, +o0.opened), closed_idx: ix(+r.closed, +o0.closed) };
+    }).filter(Boolean);
+  },
+});
+}</script>
+
+<script>{
+// ---------- helpers ----------
+window.fbHL = window.fbHL || {};
+const fmt = d3.format(',');
+window.fbFmt = fmt;
+
+window.fbTip = function (el) {
+  const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.appendChild(t); return t;
+};
+window.fbShowTip = function (el, tip, x, y, title, rows) {
+  tip.replaceChildren();
+  const h = document.createElement('div'); h.textContent = title; h.style.fontWeight = '500'; tip.appendChild(h);
+  rows.forEach(([k, v]) => { const d = document.createElement('div'); const s = document.createElement('span'); s.className = 'tl'; s.textContent = k + ': '; d.appendChild(s); d.appendChild(document.createTextNode(v)); tip.appendChild(d); });
+  tip.hidden = false;
+  const w = el.clientWidth, tw = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px';
+  tip.style.top = Math.max(0, y - 10) + 'px';
+};
+
+// line chart: series [{name, color, pts:[{x,y,label?}]}]
+window.fbLine = function (el, o) {
+  el.replaceChildren();
+  const W = el.clientWidth || 600, H = o.height || 280;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+  const all = o.series.flatMap((s) => s.pts);
+  const x = d3.scaleLinear().domain(o.xDomain || d3.extent(all, (d) => d.x)).range([0, 1]);
+  const y = d3.scaleLinear().domain(o.yDomain || [0, d3.max(all, (d) => d.y) * 1.08]).nice();
+  // measure left margin
+  const probe = svg.append('text').text(o.yFmt(y.domain()[1]));
+  const ml = Math.ceil(probe.node().getComputedTextLength()) + 10; probe.remove();
+  const m = { t: 10, r: 14, b: 26, l: ml };
+  x.range([m.l, W - m.r]); y.range([H - m.b, m.t]);
+  const xt = Math.max(3, Math.min(10, Math.floor((W - m.l) / 60)));
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(xt).tickFormat(o.xFmt).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(o.yFmt).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+  if (o.refY != null) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(o.refY)).attr('y2', y(o.refY)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+  const hl = window.fbHL[o.key];
+  const line = d3.line().x((d) => x(d.x)).y((d) => y(d.y)).defined((d) => d.y != null && !isNaN(d.y));
+  o.series.forEach((s, i) => {
+    const k = s.hlk != null ? s.hlk : i;
+    const dim = hl != null && hl !== k;
+    const p = svg.append('path').datum(s.pts).attr('fill', 'none').style('stroke', s.color).attr('stroke-width', hl === k ? 3 : (s.dash ? 1.5 : 2)).attr('opacity', dim ? 0.2 : 1).attr('d', line);
+    if (s.dash) p.attr('stroke-dasharray', '6 4');
+    if (!s.dash) svg.append('g').selectAll('circle').data(s.pts.filter((d) => d.y != null && !isNaN(d.y))).join('circle').attr('cx', (d) => x(d.x)).attr('cy', (d) => y(d.y)).attr('r', o.dots ? 2.5 : 0).style('fill', s.color).attr('opacity', dim ? 0.2 : 1);
+  });
+  const tip = fbTip(el);
+  const xs = [...new Set(all.map((d) => d.x))].sort((a, b) => a - b);
+  const cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').attr('opacity', 0);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px, py] = d3.pointer(ev);
+      const xv = x.invert(px); const near = xs.reduce((a, b) => Math.abs(b - xv) < Math.abs(a - xv) ? b : a);
+      cross.attr('x1', x(near)).attr('x2', x(near)).attr('opacity', 1);
+      const rows = o.series.map((s) => { const p = s.pts.find((d) => d.x === near); return p && p.y != null && !isNaN(p.y) ? [s.name, o.tipY(p)] : null; }).filter(Boolean);
+      const p0 = o.series.map((s) => s.pts.find((d) => d.x === near)).find(Boolean);
+      fbShowTip(el, tip, px, py, o.tipTitle(near, p0), rows);
+    })
+    .on('pointerleave', () => { tip.hidden = true; cross.attr('opacity', 0); });
+};
+
+// horizontal grouped bars: rows [{label, vals:[v...], tip:[...]}]
+window.fbHBar = function (el, o) {
+  el.replaceChildren();
+  const W = el.clientWidth || 600, n = o.rows.length, k = o.colors.length;
+  const bh = 12, gap = 3, grp = k * bh + (k - 1) * gap + 14;
+  const probeSvg = d3.select(el).append('svg');
+  const lw = Math.min(W * 0.45, d3.max(o.rows, (r) => { const t = probeSvg.append('text').text(r.label); const w = t.node().getComputedTextLength(); t.remove(); return w; }) + 10);
+  probeSvg.remove();
+  const H = n * grp + 24;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+  const vfmt = o.fmt;
+  const valW = 52;
+  const x = d3.scaleLinear().domain([0, o.max || d3.max(o.rows.flatMap((r) => r.vals)) || 1]).range([lw, W - valW]);
+  const hl = window.fbHL[o.key];
+  const tip = fbTip(el);
+  o.rows.forEach((r, i) => {
+    const g = svg.append('g').attr('transform', `translate(0,${i * grp})`);
+    g.append('text').attr('x', 0).attr('y', (k * bh + (k - 1) * gap) / 2 + 4).text(r.label).style('fill', 'var(--color-fg)');
+    r.vals.forEach((v, j) => {
+      if (v == null || isNaN(v)) return;
+      const yy = j * (bh + gap);
+      const dim = hl != null && hl !== j;
+      g.append('rect').attr('x', lw).attr('y', yy).attr('height', bh).attr('width', Math.max(1, x(v) - lw)).attr('rx', 2).style('fill', o.colors[j]).attr('opacity', dim ? 0.2 : 1)
+        .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); fbShowTip(el, tip, px, py, r.label, r.tip[j]); })
+        .on('pointerleave', () => { tip.hidden = true; });
+      g.append('text').attr('x', x(v) + 5).attr('y', yy + bh - 2).text(vfmt(v)).attr('opacity', dim ? 0.3 : 1);
+    });
+  });
+};
+
+window.fbDash = function (el) { el.replaceChildren(); const p = document.createElement('div'); p.className = 'err'; p.textContent = '—'; el.appendChild(p); };
+window.fbErr = function (el, what) { el.replaceChildren(); const p = document.createElement('div'); p.className = 'err'; p.textContent = 'Could not load ' + what + '.'; el.appendChild(p); };
+}</script>
+
+<script>{
+const fmt = window.fbFmt;
+// ---------- legend wiring (listen + set attributes only) ----------
+document.querySelectorAll('.fb [data-legend]').forEach((lg) => {
+  const key = lg.getAttribute('data-legend');
+  lg.querySelectorAll('[data-sw]').forEach((s) => { s.style.background = dash.colors[+s.getAttribute('data-sw')]; });
+  let hover = null;
+  const apply = () => {
+    const pressed = [...lg.querySelectorAll('button')].find((b) => b.getAttribute('aria-pressed') === 'true');
+    const v = hover != null ? hover : pressed ? +pressed.getAttribute('data-k') : null;
+    if (window.fbHL[key] !== v) { window.fbHL[key] = v; dash.draw(key); }
+  };
+  lg.querySelectorAll('button').forEach((b) => {
+    const k = +b.getAttribute('data-k');
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = k; apply(); } });
+    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = null; apply(); } });
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { hover = k; apply(); } });
+    b.addEventListener('blur', () => { hover = null; apply(); });
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') === 'true';
+      lg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', on ? 'false' : 'true');
+      hover = null; apply();
+    });
+  });
+});
+
+// ---------- small value drawings ----------
+const unskel = (el) => el.classList.remove('dash-skeleton');
+const valDraw = (name, src, pick, f) => dash.draw(name, (el) => {
+  const d = dash.data(src);
+  if (d.status === 'loading') { el.textContent = '—'; return; }
+  unskel(el);
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const v = pick(d.data);
+  el.textContent = v == null || isNaN(v) ? '—' : f(v);
+});
+const row = (col, val) => (rows) => { const r = rows.find((x) => String(x[col]) === val); return r; };
+const life = (seg, field) => (rows) => { const r = row('segment', seg)(rows); return r ? r[field] : null; };
+const yr = (field) => (rows) => { const r = row('year', '2025')(rows); return r ? +r[field] : null; };
+const f1 = d3.format('.1f');
+valDraw('medall', 'lifespan', life('All F&B entities', 'median_years'), f1);
+valDraw('kmed', 'lifespan', life('All F&B entities', 'median_years'), f1);
+valDraw('kmedsp', 'lifespan', life('Sole proprietors & partnerships', 'median_years'), f1);
+valDraw('kmedco', 'lifespan', life('Companies', 'median_years'), f1);
+valDraw('k5', 'lifespan', life('All F&B entities', 'pct_live_5y'), f1);
+valDraw('k10', 'lifespan', life('All F&B entities', 'pct_live_10y'), f1);
+valDraw('open25', 'openings_closures', yr('opened'), fmt);
+valDraw('close25', 'openings_closures', yr('closed'), fmt);
+valDraw('kopen', 'openings_closures', yr('opened'), fmt);
+valDraw('kclose', 'openings_closures', yr('closed'), fmt);
+valDraw('knet', 'openings_closures', yr('net'), d3.format('+,'));
+const sgn = d3.format('+.1f');
+valDraw('kopenchg', 'yoy', (rows) => { const r = row('metric', 'opened')(rows); return r ? r.change_pct : null; }, sgn);
+valDraw('kclosechg', 'yoy', (rows) => { const r = row('metric', 'closed')(rows); return r ? r.change_pct : null; }, sgn);
+const pc = (yrv, field) => (rows) => { const r = rows.find((x) => String(x.year) === yrv); return r ? r[field] : null; };
+valDraw('pc_open', 'per_capita', pc('2025', 'opened_per_100k'), f1);
+valDraw('pc_close', 'per_capita', pc('2025', 'closed_per_100k'), f1);
+valDraw('pc_open90', 'per_capita', pc('1990', 'opened_per_100k'), f1);
+valDraw('pc_close90', 'per_capita', pc('1990', 'closed_per_100k'), f1);
+valDraw('ix_pop', 'indexed', pc('2025', 'population_idx'), f1);
+valDraw('ix_open', 'indexed', pc('2025', 'opened_idx'), f1);
+valDraw('ix_close', 'indexed', pc('2025', 'closed_idx'), f1);
+const fitv = (name, field) => (rows) => { const r = rows.find((x) => x.series === name); return r ? r[field] : null; };
+valDraw('fit_o', 'trend_fit', fitv('opened', 'slope_per_year'), f1);
+valDraw('fit_c', 'trend_fit', fitv('closed', 'slope_per_year'), f1);
+valDraw('fit_or', 'trend_fit', fitv('opened', 'r_squared'), d3.format('.2f'));
+valDraw('fit_cr', 'trend_fit', fitv('closed', 'r_squared'), d3.format('.2f'));
+valDraw('cr25', 'closure_rate', pc('2025', 'closure_rate_pct'), f1);
+valDraw('cr15', 'closure_rate', pc('2015', 'closure_rate_pct'), f1);
+valDraw('cr20', 'closure_rate', pc('2020', 'closure_rate_pct'), f1);
+valDraw('u5', 'dur_under5', (v) => v, f1);
+const lastRow = (field) => (rows) => { const r = (rows || []).filter((x) => x.month).slice(-1)[0]; return r ? +r[field] : null; };
+valDraw('my_share', 'monthly_closures', lastRow('share_under_3y_pct'), f1);
+valDraw('my_total', 'monthly_closures', lastRow('closures'), fmt);
+valDraw('cs_rent', 'cost_index', pc('2025', 'rent_idx'), f1);
+valDraw('cs_ingr', 'cost_index', pc('2025', 'ingredients_idx'), f1);
+valDraw('cs_menu', 'cost_index', pc('2025', 'menu_idx'), f1);
+valDraw('cs_elec', 'cost_index', pc('2025', 'electricity_idx'), f1);
+valDraw('cs_wage', 'cost_index', pc('2024', 'wages_idx'), f1);
+const corr = (name) => (rows) => { const r = rows.find((x) => x.cost === name); return r ? r.r : null; };
+valDraw('corr_rent', 'cost_correlation', corr('Retail rent'), d3.format('.2f'));
+valDraw('corr_ingr', 'cost_correlation', corr('Ingredient prices'), d3.format('.2f'));
+valDraw('corr_menu', 'cost_correlation', corr('Menu prices'), d3.format('.2f'));
+valDraw('corr_wage', 'cost_correlation', corr('Wages'), d3.format('.2f'));
+valDraw('corr_elec', 'cost_correlation', corr('Electricity'), d3.format('.2f'));
+valDraw('ppo25', 'people_per_outlet', pc('2025', 'people_per_outlet'), f1);
+valDraw('ppo93', 'people_per_outlet', pc('1993', 'people_per_outlet'), f1);
+valDraw('ppe', 'people_per_entity', (rows) => rows[0] ? rows[0].people_per_entity : null, f1);
+valDraw('ppe_n', 'people_per_entity', (rows) => rows[0] ? rows[0].live_fnb_entities : null, fmt);
+}</script>
+
+<script>{
+const fmt = window.fbFmt, f1 = d3.format('.1f');
+// ---------- charts ----------
+dash.draw('trend', (el) => {
+  const d = dash.data('openings_closures');
+  if (d.status === 'loading') return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'openings and closures');
+  const rows = d.data.map((r) => ({ year: +r.year, opened: +r.opened, closed: +r.closed, net: +r.net }));
+  const tf = dash.data('trend_fit');
+  const fits = tf.status === 'ok' && tf.data ? tf.data : [];
+  const fitPts = (name) => { const f = fits.find((q) => q.series === name); return f ? rows.map((r) => ({ x: r.year, y: f.intercept_exact + f.slope_exact * r.year, r })) : []; };
+  fbLine(el, {
+    key: 'trend', aria: 'Line chart of F&B business openings and closures per year in Singapore, 1990 to 2025, with dashed linear trend lines', dots: true,
+    series: [
+      { name: 'Opened', color: dash.colors[0], pts: rows.map((r) => ({ x: r.year, y: r.opened, r })) },
+      { name: 'Closed', color: dash.colors[1], pts: rows.map((r) => ({ x: r.year, y: r.closed, r })) },
+      { name: 'Opened trend', color: dash.colors[0], dash: true, hlk: 0, pts: fitPts('opened').map((p) => ({ ...p, y: Math.round(p.y) })) },
+      { name: 'Closed trend', color: dash.colors[1], dash: true, hlk: 1, pts: fitPts('closed').map((p) => ({ ...p, y: Math.round(p.y) })) },
+    ],
+    xFmt: d3.format('d'), yFmt: fmt, tipY: (p) => fmt(p.y),
+    tipTitle: (x, p) => `${x} · net ${d3.format('+,')(p.r.net)}`,
+  });
+});
+
+dash.draw('ratio', (el) => {
+  const d = dash.data('people_per_outlet');
+  if (d.status === 'loading' || (d.status === 'ok' && !d.data)) return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'people per outlet');
+  fbLine(el, {
+    key: 'ratio', aria: 'Line chart of people per licensed F&B outlet in Singapore, 1993 to 2025, for total and resident population', dots: true,
+    series: [
+      { name: 'Total population per outlet', color: dash.colors[0], pts: d.data.map((r) => ({ x: r.year, y: r.people_per_outlet, r })) },
+      { name: 'Residents per outlet', color: dash.colors[1], pts: d.data.map((r) => ({ x: r.year, y: r.residents_per_outlet, r })) },
+    ],
+    yDomain: [0, 200], xFmt: d3.format('d'), yFmt: d3.format(','), tipY: (p) => f1(p.y),
+    tipTitle: (x, p) => `${x} · ${d3.format(',')(p.r.outlets)} outlets`,
+  });
+});
+
+dash.draw('crate', (el) => {
+  const d = dash.data('closure_rate');
+  if (d.status === 'loading' || (d.status === 'ok' && !d.data)) return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'closure rates');
+  fbLine(el, {
+    key: 'crate', aria: 'Line chart of F&B opening and closure rates as a percentage of all F&B businesses, 1995 to 2025', dots: true,
+    series: [
+      { name: 'Opening rate', color: dash.colors[0], pts: d.data.map((r) => ({ x: r.year, y: r.opening_rate_pct, r })) },
+      { name: 'Closure rate', color: dash.colors[1], pts: d.data.map((r) => ({ x: r.year, y: r.closure_rate_pct, r })) },
+    ],
+    yDomain: [0, 25], xFmt: d3.format('d'), yFmt: (v) => v + '%', tipY: (p) => f1(p.y) + '%',
+    tipTitle: (x, p) => `${x} · ~${d3.format(',')(p.r.est_businesses)} businesses`,
+  });
+});
+
+dash.draw('costs', (el) => {
+  const d = dash.data('cost_index');
+  if (d.status === 'loading' || (d.status === 'ok' && !d.data)) return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'cost indices');
+  const s = (k) => d.data.map((r) => ({ x: r.year, y: r[k] }));
+  fbLine(el, {
+    key: 'costs', aria: 'Line chart of Singapore retail rent, ingredient prices, F&B menu prices and all consumer prices, indexed to 2012 equals 100, 2012 to 2025, with F&B wages and electricity tariffs', dots: true,
+    series: [
+      { name: 'Retail rent', color: dash.colors[0], pts: s('rent_idx') },
+      { name: 'Ingredient prices', color: dash.colors[1], pts: s('ingredients_idx') },
+      { name: 'Menu prices', color: dash.colors[2], pts: s('menu_idx') },
+      { name: 'All consumer prices', color: dash.colors[3], pts: s('all_items_idx') },
+      { name: 'F&B wages', color: dash.colors[4 % dash.colors.length], pts: s('wages_idx') },
+      { name: 'Electricity tariff', color: dash.colors[5 % dash.colors.length], pts: s('electricity_idx') },
+    ],
+    yDomain: [50, 170], refY: 100, xFmt: d3.format('d'), yFmt: d3.format('d'), tipY: (p) => f1(p.y),
+    tipTitle: (x) => `${x} (2012 = 100)`,
+  });
+});
+
+dash.draw('crate2', (el) => {
+  const d = dash.data('closure_rate');
+  if (d.status === 'loading' || (d.status === 'ok' && !d.data)) return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'closure rates');
+  const rows = d.data.filter((r) => r.year >= 2012);
+  fbLine(el, {
+    key: 'crate2', aria: 'Line chart of the F&B closure rate, 2012 to 2025', dots: true, height: 180,
+    series: [{ name: 'Closure rate', color: dash.colors[0], pts: rows.map((r) => ({ x: r.year, y: r.closure_rate_pct })) }],
+    yDomain: [0, 16], xFmt: d3.format('d'), yFmt: (v) => v + '%', tipY: (p) => f1(p.y) + '%', tipTitle: (x) => String(x),
+  });
+});
+
+dash.draw('percap', (el) => {
+  const d = dash.data('per_capita');
+  if (d.status === 'loading' || (d.status === 'ok' && !d.data)) return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'per-capita figures');
+  fbLine(el, {
+    key: 'percap', aria: 'Line chart of F&B openings and closures per 100,000 people in Singapore, 1990 to 2025', dots: true,
+    series: [
+      { name: 'Opened per 100k', color: dash.colors[0], pts: d.data.map((r) => ({ x: r.year, y: r.opened_per_100k, r })) },
+      { name: 'Closed per 100k', color: dash.colors[1], pts: d.data.map((r) => ({ x: r.year, y: r.closed_per_100k, r })) },
+    ],
+    xFmt: d3.format('d'), yFmt: (v) => d3.format(',')(v), tipY: (p) => f1(p.y),
+    tipTitle: (x, p) => `${x} · population ${d3.format('.2f')(p.r.total_population / 1e6)}M`,
+  });
+});
+
+dash.draw('idx', (el) => {
+  const d = dash.data('indexed');
+  if (d.status === 'loading' || (d.status === 'ok' && !d.data)) return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'indexed series');
+  fbLine(el, {
+    key: 'idx', aria: 'Line chart indexing Singapore population, F&B openings and F&B closures to 1990 equals 100', dots: true,
+    series: [
+      { name: 'Total population', color: dash.colors[0], pts: d.data.map((r) => ({ x: r.year, y: r.population_idx })) },
+      { name: 'F&B openings', color: dash.colors[1], pts: d.data.map((r) => ({ x: r.year, y: r.opened_idx })) },
+      { name: 'F&B closures', color: dash.colors[2], pts: d.data.map((r) => ({ x: r.year, y: r.closed_idx })) },
+    ],
+    refY: 100, xFmt: d3.format('d'), yFmt: d3.format(','), tipY: (p) => f1(p.y),
+    tipTitle: (x) => `${x} (1990 = 100)`,
+  });
+});
+
+dash.draw('surv', (el) => {
+  const d = dash.data('cohort_survival');
+  if (d.status === 'loading') return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'survival data');
+  const rows = d.data.map((r) => ({ ...r, age: +r.age_years })).sort((a, b) => a.age - b.age);
+  const mk = (col, n) => rows.map((r) => ({ x: r.age, y: +r[col], yr: r.reg_year, n: +r[n] }));
+  fbLine(el, {
+    key: 'surv', aria: 'Line chart of the share of F&B businesses still registered by age, for all, sole proprietors and companies', dots: true,
+    series: [
+      { name: 'All F&B', color: dash.colors[0], pts: mk('pct_live_all', 'registered_all') },
+      { name: 'Sole props', color: dash.colors[1], pts: mk('pct_live_sole_prop', 'registered_sole_prop') },
+      { name: 'Companies', color: dash.colors[2], pts: mk('pct_live_company', 'registered_company') },
+    ],
+    xDomain: [0, 32], yDomain: [0, 100], refY: 50,
+    xFmt: (v) => v + ' yr', yFmt: (v) => v + '%', tipY: (p) => `${f1(p.y)}% of ${fmt(p.n)}`,
+    tipTitle: (x, p) => `Registered ${p.yr} · ~${x} yrs old`,
+  });
+});
+
+dash.draw('lifetbl', (tb) => {
+  const d = dash.data('lifespan');
+  tb.replaceChildren();
+  if (d.status !== 'ok') { const tr = tb.insertRow(); const c = tr.insertCell(); c.colSpan = 5; c.textContent = d.status === 'error' ? 'Could not load.' : '—'; return; }
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    [r.segment, f1(r.median_years), f1(r.pct_live_3y) + '%', f1(r.pct_live_5y) + '%', f1(r.pct_live_10y) + '%'].forEach((v) => { tr.insertCell().textContent = v; });
+  });
+});
+
+dash.draw('subbar', (el) => {
+  const d = dash.data('subsector_summary');
+  if (d.status !== 'ok' || !d.data) return d.status === 'error' ? fbErr(el, 'sub-sector data') : fbDash(el);
+  fbHBar(el, {
+    key: 'subbar', aria: 'Bar chart of share still registered by F&B sub-sector, for 2021 and 2016 registrations',
+    colors: [dash.colors[0], dash.colors[1]], max: 100, fmt: (v) => f1(v) + '%',
+    rows: d.data.map((r) => ({
+      label: r.subsector, vals: [r.pct_live_2021, r.pct_live_2016],
+      tip: [[['Registered 2021', fmt(r.registered_2021)], ['Still live', f1(r.pct_live_2021) + '%']], [['Registered 2016', fmt(r.registered_2016)], ['Still live', f1(r.pct_live_2016) + '%']]],
+    })),
+  });
+});
+
+dash.draw('subtbl', (tb) => {
+  const d = dash.data('subsector_summary');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) { const tr = tb.insertRow(); const c = tr.insertCell(); c.colSpan = 6; c.textContent = d.status === 'error' ? 'Could not load.' : '—'; return; }
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    [r.subsector, fmt(r.live_entities), fmt(r.registered_2021), f1(r.pct_live_2021) + '%', fmt(r.registered_2016), f1(r.pct_live_2016) + '%'].forEach((v) => { tr.insertCell().textContent = v; });
+  });
+});
+
+window.fbSub = window.fbSub || 'Restaurants';
+dash.draw('subsel', (sel) => {
+  const d = dash.data('subsector_cohort');
+  const names = d.status === 'ok' ? [...new Set(d.data.map((r) => r.subsector))] : [];
+  sel.replaceChildren(...names.map((n) => new Option(n, n)));
+  sel.value = window.fbSub;
+  sel.onchange = () => { window.fbSub = sel.value; dash.draw('subcurve'); };
+});
+
+dash.draw('subcurve', (el) => {
+  const a = dash.data('subsector_cohort'), b = dash.data('cohort_survival');
+  if (a.status === 'loading' || b.status === 'loading') return fbDash(el);
+  if (a.status !== 'ok' || b.status !== 'ok') return fbErr(el, 'sub-sector survival');
+  const sub = a.data.filter((r) => r.subsector === window.fbSub).map((r) => ({ x: +r.age_years, y: +r.registered >= 30 ? +r.pct_live : null, n: +r.registered, yr: r.reg_year })).sort((p, q) => p.x - q.x);
+  const all = b.data.filter((r) => +r.reg_year >= 2005).map((r) => ({ x: +r.age_years, y: +r.pct_live_all, n: +r.registered_all, yr: r.reg_year })).sort((p, q) => p.x - q.x);
+  fbLine(el, {
+    key: 'subcurve', aria: 'Line chart of share still registered by age for the selected F&B sub-sector against all F&B', dots: true,
+    series: [{ name: window.fbSub, color: dash.colors[0], pts: sub }, { name: 'All F&B', color: dash.colors[1], pts: all }],
+    xDomain: [0, 22], yDomain: [0, 100], refY: 50,
+    xFmt: (v) => v + ' yr', yFmt: (v) => v + '%', tipY: (p) => `${f1(p.y)}% of ${fmt(p.n)}`,
+    tipTitle: (x, p) => `Registered ${p.yr} · ~${x} yrs old`,
+  });
+});
+
+dash.draw('dur', (el) => {
+  const d = dash.data('closures_duration');
+  if (d.status === 'loading') return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'closure durations');
+  el.replaceChildren();
+  const rows = d.data.map((r) => ({ label: r.duration_registered, n: +r.closures, pct: +r.share_pct }));
+  const W = el.clientWidth || 400, stack = W < 460, R = stack ? 80 : Math.min(90, Math.max(60, W * 0.2)), lh = 22;
+  const H = stack ? 2 * R + 20 + rows.length * lh + 10 : 2 * R + 20;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Pie chart of 2025 F&B closures by how long they had been registered');
+  const g = svg.append('g').attr('transform', stack ? `translate(${W / 2},${R + 10})` : `translate(${R + 10},${H / 2})`);
+  const arcs = d3.pie().sort(null).value((r) => r.n)(rows);
+  const arc = d3.arc().innerRadius(R * 0.55).outerRadius(R).padAngle(0.01);
+  const tip = fbTip(el);
+  g.selectAll('path').data(arcs).join('path').attr('d', arc).style('fill', (a, i) => dash.colors[i % dash.colors.length])
+    .on('pointermove', (ev, a) => { const [px, py] = d3.pointer(ev, el); fbShowTip(el, tip, px, py, a.data.label, [['Closures', fmt(a.data.n)], ['Share', f1(a.data.pct) + '%']]); })
+    .on('pointerleave', () => { tip.hidden = true; });
+  g.append('text').attr('text-anchor', 'middle').attr('dy', '-0.2em').style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-heading)').text(fmt(d3.sum(rows, (r) => r.n)));
+  g.append('text').attr('text-anchor', 'middle').attr('dy', '1.2em').text('closures');
+  const lx = stack ? 0 : 2 * R + 30, ly = stack ? 2 * R + 20 + 14 : H / 2 - (rows.length * lh) / 2 + 12;
+  const lg = svg.append('g');
+  rows.forEach((r, i) => {
+    const yy = ly + i * lh;
+    lg.append('rect').attr('x', lx).attr('y', yy - 9).attr('width', 10).attr('height', 10).attr('rx', 2).style('fill', dash.colors[i % dash.colors.length]);
+    lg.append('text').attr('x', lx + 16).attr('y', yy).style('fill', 'var(--color-fg)').text(r.label);
+    lg.append('text').attr('x', W - 4).attr('y', yy).attr('text-anchor', 'end').style('font-variant-numeric', 'tabular-nums').text(`${f1(r.pct)}% · ${fmt(r.n)}`);
+  });
+});
+
+dash.draw('monthly', (el) => {
+  const d = dash.data('monthly_closures');
+  if (d.status === 'loading') return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'monthly tracking');
+  const rows = (d.data || []).filter((r) => r.month).map((r) => ({ ...r, i: 0 }));
+  if (!rows.length) { el.replaceChildren(); const p = document.createElement('p'); p.className = 'sub'; p.textContent = 'No months tracked yet. The first figures arrive after the January 2027 update of ACRA\'s files.'; el.appendChild(p); return; }
+  rows.forEach((r, i) => { r.i = i; });
+  fbLine(el, {
+    key: 'monthly', aria: 'Line chart of monthly F&B closures and closures under 3 years old', dots: true, height: 220,
+    series: [
+      { name: 'All closures', color: dash.colors[0], pts: rows.map((r) => ({ x: r.i, y: +r.closures, r })) },
+      { name: 'Under 3 years old', color: dash.colors[1], pts: rows.map((r) => ({ x: r.i, y: +r.closures_under_3y, r })) },
+    ],
+    xDomain: rows.length > 1 ? [0, rows.length - 1] : [-0.5, 0.5], yDomain: [0, d3.max(rows, (r) => +r.closures) * 1.15 || 1],
+    xFmt: (v) => (Number.isInteger(v) && rows[v]) ? rows[v].month : '', yFmt: d3.format(','), tipY: (p) => d3.format(',')(p.y),
+    tipTitle: (x, p) => `${p.r.month} · ${p.r.share_under_3y_pct}% under 3 yrs`,
+  });
+});
+
+dash.draw('status', (el) => {
+  const d = dash.data('status_breakdown');
+  if (d.status === 'loading') return fbDash(el);
+  if (d.status !== 'ok') return fbErr(el, 'status breakdown');
+  fbHBar(el, {
+    key: 'status', aria: 'Bar chart of all F&B entities ever registered by current status', colors: [dash.colors[0]], fmt: fmt,
+    rows: d.data.map((r) => ({ label: r.status_group, vals: [+r.entities], tip: [[['Entities', fmt(+r.entities)]]] })),
+  });
+});
+}</script>
+
+</div>
+<div class="sitefoot">Built from Singapore government open data (ACRA, SingStat, URA, MOM, SFA, MTI) via data.gov.sg. Monthly closures update automatically from the <a href="https://github.com/Keanlim86/fnb-lifespan-tracker">fnb-lifespan-tracker</a> workflow.</div>
+</body>
+</html>
